@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, gt, lt, ne, or } from 'drizzle-orm'
-import { getDatabase } from '../../db'
+import { and, asc, desc, eq, gt, lt, ne, or } from 'void/db'
+import { db } from '../../db'
 import { projects, projectTypes } from '../../db/schema'
 import { imageUrl, sanitizeRichContent } from '../../utils/content'
 
@@ -7,7 +7,6 @@ export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
   if (!slug) throw createError({ statusCode: 404, statusMessage: 'Project not found.' })
 
-  const db = getDatabase(event)
   const [project] = await db.select().from(projects)
     .where(and(eq(projects.slug, slug), eq(projects.status, 'published')))
     .limit(1)
@@ -16,8 +15,7 @@ export default defineEventHandler(async (event) => {
   const published = eq(projects.status, 'published')
   const adjacentSelection = { title: projects.title, slug: projects.slug }
   // Projects are listed newest first, so "previous" is the next newer project and "next" the next older one.
-  // All follow-up reads go to D1 in a single batch (one round trip) instead of one request per query.
-  const [typeRows, previousRows, nextRows, relatedRows] = await db.batch([
+  const [typeRows, previousRows, nextRows, relatedRows] = await Promise.all([
     db.select({ title: projectTypes.title, slug: projectTypes.slug }).from(projectTypes).where(eq(projectTypes.id, project.typeId ?? '')).limit(1),
     db.select(adjacentSelection).from(projects)
       .where(and(published, or(gt(projects.createdAt, project.createdAt), and(eq(projects.createdAt, project.createdAt), gt(projects.id, project.id)))))

@@ -61,14 +61,14 @@ useHead({
     { name: 'apple-mobile-web-app-title', content: 'ropodl' }
   ],
   link: [
-    { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
-    { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
-    { rel: 'preload', href: '/icon.svg', as: 'image', type: 'image/svg+xml', fetchpriority: 'high' },
+    { rel: 'icon', href: '/favicon-v2.ico', sizes: '48x48' },
+    { rel: 'icon', href: '/icon-v2.svg', type: 'image/svg+xml' },
+    { rel: 'preload', href: '/icon-v2.svg', as: 'image', type: 'image/svg+xml', fetchpriority: 'high' },
     // Body and heading weights; without these the fonts are only discovered after the CSS is parsed.
     { rel: 'preload', href: '/fonts/ubuntu-400-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
     { rel: 'preload', href: '/fonts/ubuntu-700-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
     { rel: 'manifest', href: '/manifest.webmanifest' },
-    { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
+    { rel: 'apple-touch-icon', href: '/apple-touch-icon-v2.png', sizes: '180x180' },
     { rel: 'alternate', type: 'application/rss+xml', title: 'ropodl blog feed', href: '/feed.xml' }
   ],
   htmlAttrs: {
@@ -79,14 +79,14 @@ useHead({
 
 useSeoMeta({
   titleTemplate: title => title ? `${title} · ropodl` : 'ropodl',
-  description: 'Saroj Poudel — full-stack developer and designer based in Kathmandu, Nepal.',
+  description: 'Saroj Poudel - full-stack developer and designer based in Kathmandu, Nepal.',
   ogSiteName: 'ropodl',
   ogType: 'website',
-  ogImage: () => `${siteOrigin}/social-card.png`,
-  ogImageAlt: 'Saroj Poudel — Full-stack developer and designer',
+  ogImage: () => `${siteOrigin}/social-card-v2.png`,
+  ogImageAlt: 'Saroj Poudel - Full-stack developer and designer',
   twitterCard: 'summary_large_image',
-  twitterImage: () => `${siteOrigin}/social-card.png`,
-  twitterImageAlt: 'Saroj Poudel — Full-stack developer and designer'
+  twitterImage: () => `${siteOrigin}/social-card-v2.png`,
+  twitterImageAlt: 'Saroj Poudel - Full-stack developer and designer'
 })
 
 const isAdminArea = computed(() => route.path.startsWith('/admin'))
@@ -101,7 +101,7 @@ const fallbackTitle = computed(() => routeTitles[route.path] || (route.path.star
 
 useSeoMeta({
   title: () => fallbackTitle.value,
-  description: 'Saroj Poudel — full-stack developer and designer based in Kathmandu, Nepal.',
+  description: 'Saroj Poudel - full-stack developer and designer based in Kathmandu, Nepal.',
   robots: () => privateRoute.value ? 'noindex, nofollow' : 'index, follow',
   ogUrl: () => canonicalUrl.value
 })
@@ -124,7 +124,7 @@ useHead(() => {
               '@id': personId,
               'name': 'Saroj Poudel',
               'url': `${siteOrigin}/`,
-              'image': `${siteOrigin}/saroj-poudel.webp`,
+              'image': `${siteOrigin}/saroj-poudel-512-v2.webp`,
               'jobTitle': 'Software Engineer, Full-stack Developer and Designer',
               'address': {
                 '@type': 'PostalAddress',
@@ -183,12 +183,12 @@ useHead({
         >
           <NuxtLink
             to="/"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             aria-label="ropodl home"
             class="mr-auto flex items-center gap-2 font-semibold text-highlighted"
           >
             <img
-              src="/icon.svg"
+              src="/icon-v2.svg"
               alt=""
               aria-hidden="true"
               class="size-8 object-contain"
@@ -196,7 +196,7 @@ useHead({
           </NuxtLink>
           <NuxtLink
             to="/blogs"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             class="hidden rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:text-highlighted sm:inline-flex sm:px-2 sm:text-sm"
             active-class="bg-primary/10 text-primary"
             :class="isPrimarySectionActive('/blogs') ? 'bg-primary/10 text-primary' : ''"
@@ -206,7 +206,7 @@ useHead({
           </NuxtLink>
           <NuxtLink
             to="/projects"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             class="hidden rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:text-highlighted sm:inline-flex sm:px-2 sm:text-sm"
             active-class="bg-primary/10 text-primary"
             :class="isPrimarySectionActive('/projects') ? 'bg-primary/10 text-primary' : ''"
@@ -216,7 +216,7 @@ useHead({
           </NuxtLink>
           <NuxtLink
             to="/about"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             class="hidden rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:text-highlighted sm:inline-flex sm:px-2 sm:text-sm"
             active-class="bg-primary/10 text-primary"
           >
@@ -224,7 +224,7 @@ useHead({
           </NuxtLink>
           <NuxtLink
             to="/contact"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             class="hidden rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:text-highlighted sm:inline-flex sm:px-2 sm:text-sm"
             active-class="bg-primary/10 text-primary"
           >
@@ -233,7 +233,7 @@ useHead({
           <NuxtLink
             v-if="hasSession"
             to="/admin"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             aria-label="Admin dashboard"
             class="hidden items-center gap-1.5 rounded-lg px-1.5 py-1 text-xs text-muted transition-colors hover:text-highlighted sm:inline-flex sm:px-2 sm:text-sm"
             active-class="bg-primary/10 text-primary"
@@ -332,7 +332,7 @@ useHead({
                 class="flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-highlighted"
               >
                 <UIcon
-                  name="i-simple-icons-github"
+                  name="i-lucide-github"
                   class="size-5"
                 />
               </a>
@@ -351,7 +351,7 @@ useHead({
                 class="flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-highlighted"
               >
                 <UIcon
-                  name="i-simple-icons-linkedin"
+                  name="i-lucide-linkedin"
                   class="size-5"
                 />
               </a>
@@ -370,7 +370,7 @@ useHead({
                 class="flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-highlighted"
               >
                 <UIcon
-                  name="i-simple-icons-dribbble"
+                  name="i-lucide-dribbble"
                   class="size-5"
                 />
               </a>
@@ -389,7 +389,7 @@ useHead({
                 class="flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-highlighted"
               >
                 <UIcon
-                  name="i-simple-icons-instagram"
+                  name="i-lucide-instagram"
                   class="size-5"
                 />
               </a>

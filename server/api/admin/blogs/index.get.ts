@@ -1,11 +1,10 @@
-import { count, desc } from 'drizzle-orm'
-import { getDatabase } from '../../../db'
+import { count, desc } from 'void/db'
+import { db } from '../../../db'
 import { blogs } from '../../../db/schema'
 import { imageUrl, requireContentAdmin } from '../../../utils/content'
 
 export default defineEventHandler(async (event) => {
   await requireContentAdmin(event)
-  const db = getDatabase(event)
   const rows = await db.select({ total: count() }).from(blogs)
   const total = rows[0]?.total || 0
   const requestedSize = Number.parseInt(String(getQuery(event).pageSize || '10'), 10)

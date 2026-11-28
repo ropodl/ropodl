@@ -26,7 +26,7 @@ const contactDescription = 'Get in touch with Saroj Poudel about a project, coll
 const faqs = [
   {
     question: 'What kinds of projects do you take on?',
-    answer: 'Product websites, admin tools, and full-stack apps — especially Vue, Nuxt, and Laravel work that needs both design craft and solid engineering.'
+    answer: 'Product websites, admin tools, and full-stack apps, especially Vue, Nuxt, and Laravel work that needs both design craft and solid engineering.'
   },
   {
     question: 'Do you work remotely?',
@@ -44,7 +44,7 @@ const faqs = [
 usePageSeo(() => ({
   title: page.value?.seoTitle || 'Contact Saroj Poudel',
   description: page.value?.seoDescription || contactDescription,
-  image: '/social-card.png',
+  image: '/social-card-v2.png',
   imageAlt: 'Contact Saroj Poudel',
   schema: [
     {

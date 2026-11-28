@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { getDatabase } from '../db'
+import { db } from '../db'
 import * as schema from '../db/schema'
 import type { H3Event } from 'h3'
 import { getCloudflareEnv } from './cloudflare'
@@ -17,8 +17,8 @@ export function getAuth(event: H3Event) {
     appName: 'Saroj Poudel Projects',
     baseURL: env.BETTER_AUTH_URL || getRequestURL(event).origin,
     secret,
-    database: drizzleAdapter(getDatabase(event), {
-      provider: 'sqlite',
+    database: drizzleAdapter(db, {
+      provider: 'pg',
       schema
     }),
     emailAndPassword: {

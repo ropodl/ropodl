@@ -1,5 +1,5 @@
-import { asc, count } from 'drizzle-orm'
-import { getDatabase } from '../../../db'
+import { asc, count } from 'void/db'
+import { db } from '../../../db'
 import { requireContentAdmin } from '../../../utils/content'
 import { getTaxonomyTable } from '../../../utils/taxonomy'
 
@@ -7,7 +7,6 @@ export default defineEventHandler(async (event) => {
   await requireContentAdmin(event)
   const query = getQuery(event)
   const table = getTaxonomyTable(getRouterParam(event, 'kind') || '')
-  const db = getDatabase(event)
   if (query.page === undefined && query.pageSize === undefined) {
     return db.select().from(table).orderBy(asc(table.title))
   }

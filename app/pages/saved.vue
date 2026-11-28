@@ -66,7 +66,7 @@ useSeoMeta({
               <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0 space-y-2">
                   <NuxtLink
-                    prefetch-on="visibility"
+                    prefetch-on="interaction"
                     :to="`/blogs/${bookmark.slug}`"
                     class="font-semibold text-highlighted hover:text-primary"
                   >

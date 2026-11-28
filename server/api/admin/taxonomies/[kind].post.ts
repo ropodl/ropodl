@@ -1,4 +1,4 @@
-import { getDatabase } from '../../../db'
+import { db } from '../../../db'
 import { requireContentAdmin, slugify } from '../../../utils/content'
 import { recordAdminAction } from '../../../utils/audit'
 import { getTaxonomyTable } from '../../../utils/taxonomy'
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   if (!title || !slug) throw createError({ statusCode: 400, statusMessage: 'Add a title and valid slug.' })
   const now = new Date()
   const values = kind === 'tags' ? { id: crypto.randomUUID(), title, slug, createdAt: now, updatedAt: now } : { id: crypto.randomUUID(), title, slug, description, createdAt: now, updatedAt: now }
-  const [created] = await getDatabase(event).insert(table).values(values as never).returning()
+  const [created] = await db.insert(table).values(values as never).returning()
   await recordAdminAction(event, 'created', kind, created?.id)
   return created
 })

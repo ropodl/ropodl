@@ -1,6 +1,6 @@
 import { enforceRateLimit, getCloudflareEnv } from '../utils/cloudflare'
 import { recordSiteMetric } from '../utils/metrics'
-import { getDatabase } from '../db'
+import { db } from '../db'
 import { contactMessages } from '../db/schema'
 
 interface ContactMessage {
@@ -86,7 +86,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const now = new Date()
-  await getDatabase(event).insert(contactMessages).values({
+  await db.insert(contactMessages).values({
     id: crypto.randomUUID(), name, email, subject, message, status: 'new', createdAt: now, updatedAt: now
   })
 

@@ -98,7 +98,7 @@ body {
 .rich-content .content-alert-success, #content-body .content-alert-success { border-color: rgb(74 222 128 / 35%); background: rgb(34 197 94 / 9%); }
 .rich-content .content-alert-warning, #content-body .content-alert-warning { border-color: rgb(251 191 36 / 35%); background: rgb(245 158 11 / 9%); }
 
-/* View Transitions — subtle, native-like page cross-fades */
+/* View Transitions: subtle, native-like page cross-fades */
 @utility site-nav-header {
   view-transition-name: site-header;
 }

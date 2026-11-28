@@ -1,5 +1,5 @@
-import { and, eq } from 'drizzle-orm'
-import { getDatabase } from '../../../db'
+import { and, eq } from 'void/db'
+import { db } from '../../../db'
 import { blogs } from '../../../db/schema'
 import { enforceRateLimit, getCloudflareEnv } from '../../../utils/cloudflare'
 import { sanitizeRichContent } from '../../../utils/content'
@@ -116,7 +116,6 @@ export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
   if (!slug) throw createError({ statusCode: 404, statusMessage: 'Article not found.' })
 
-  const db = getDatabase(event)
   const [post] = await db.select({ content: blogs.content }).from(blogs)
     .where(and(eq(blogs.slug, slug), eq(blogs.status, 'published')))
     .limit(1)

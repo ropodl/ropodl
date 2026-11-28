@@ -1,3 +1,4 @@
+-- void:allow-destructive
 ALTER TABLE `portfolio_types` RENAME TO `project_types`;
 --> statement-breakpoint
 ALTER TABLE `portfolios` RENAME TO `projects`;

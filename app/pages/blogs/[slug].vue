@@ -61,7 +61,7 @@ const articleWordCount = computed(() => {
 })
 
 usePageSeo(() => ({
-  title: post.value?.seoTitle || post.value?.title || 'Blog — Saroj Poudel',
+  title: post.value?.seoTitle || post.value?.title || 'Blog - Saroj Poudel',
   description: post.value?.seoDescription || post.value?.summary || '',
   image: post.value?.imageUrl,
   imageAlt: post.value?.title || 'Saroj Poudel blog post',
@@ -85,7 +85,7 @@ usePageSeo(() => ({
             '@type': 'WebPage',
             '@id': `${siteOrigin}/blogs/${post.value.slug}`
           },
-          'image': post.value.imageUrl ? new URL(post.value.imageUrl, siteOrigin).href : `${siteOrigin}/social-card.png`,
+          'image': post.value.imageUrl ? new URL(post.value.imageUrl, siteOrigin).href : `${siteOrigin}/social-card-v2.png`,
           'datePublished': new Date(post.value.publishedAt || post.value.createdAt).toISOString(),
           'dateModified': new Date(post.value.updatedAt).toISOString(),
           'author': { '@id': `${siteOrigin}/#person` },
@@ -136,7 +136,7 @@ usePageSeo(() => ({
       </UAlert>
       <header class="space-y-5">
         <NuxtLink
-          prefetch-on="visibility"
+          prefetch-on="interaction"
           to="/blogs"
           class="inline-flex items-center gap-2 font-mono text-xs text-muted transition-colors hover:text-primary"
         >
@@ -186,7 +186,7 @@ usePageSeo(() => ({
           v-if="post.quoteCitation"
           class="block font-mono text-sm not-italic text-muted"
         >
-          — {{ post.quoteCitation }}
+          - {{ post.quoteCitation }}
         </cite>
       </blockquote>
 
@@ -352,7 +352,7 @@ usePageSeo(() => ({
           :transition="{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }"
         >
           <NuxtLink
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             :to="`/blogs/${post.previous.slug}`"
             class="group block rounded-xl border border-default p-4 transition-colors hover:border-primary/40 hover:bg-elevated/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
@@ -374,7 +374,7 @@ usePageSeo(() => ({
           :transition="{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }"
         >
           <NuxtLink
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             :to="`/blogs/${post.next.slug}`"
             class="group block rounded-xl border border-default p-4 text-left transition-colors hover:border-primary/40 hover:bg-elevated/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:col-start-2"
           >

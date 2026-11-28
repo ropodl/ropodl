@@ -26,9 +26,10 @@ if (command === 'deploy' || command === 'check') {
   const configPath = join(root, '.void-wrangler.jsonc')
   if (!existsSync(configPath)) throw new Error(`${target} config check refused: generated .void-wrangler.jsonc is missing.`)
   const config = JSON.parse(readFileSync(configPath, 'utf8'))
-  const d1 = config.d1_databases?.find(binding => binding.binding === 'DB')
   const kv = config.kv_namespaces?.find(binding => binding.binding === 'APP_KV')
   const uploads = config.r2_buckets?.find(binding => binding.binding === 'UPLOADS')
+  const postgresConfigMatches = !config.d1_databases?.length
+    && readdirSync(join(root, 'db', 'migrations')).some(name => /^\d+_.+\.sql$/.test(name))
   const expectedRoutes = [
     { pattern: 'ropodl.com/*', zone_name: 'ropodl.com' },
     { pattern: 'www.ropodl.com/*', zone_name: 'ropodl.com' }
@@ -43,10 +44,9 @@ if (command === 'deploy' || command === 'check') {
     && config.workers_dev === true
     && config.preview_urls === true
     && (config.routes?.length ?? 0) === 0
-    && d1?.database_name === 'saroj-portfolio-staging'
-    && d1?.database_id === '4a48d6f4-a382-410b-b098-46181da2362b'
     && kv?.id === '45f053d9935d439ebbf0a68fce360eef'
     && uploads?.bucket_name === 'saroj-portfolio-staging-uploads'
+    && postgresConfigMatches
     && rateLimitsMatch
     && !config.send_email
   const validProduction = target === 'production'
@@ -54,21 +54,19 @@ if (command === 'deploy' || command === 'check') {
     && config.workers_dev === false
     && config.preview_urls === true
     && JSON.stringify(config.routes) === JSON.stringify(expectedRoutes)
-    && d1?.database_name === 'saroj-portfolio'
-    && d1?.database_id === '0f520c80-6ce7-4462-892c-ff1b94033a8a'
     && kv?.id === 'c8754fbadfec403ea745402fb1ba0057'
     && uploads?.bucket_name === 'saroj-portfolio-uploads'
+    && postgresConfigMatches
     && rateLimitsMatch
     && config.send_email?.some(binding => binding.name === 'EMAIL'
       && binding.destination_address === 'hello@ropodl.com'
       && binding.allowed_sender_addresses?.includes('hello@ropodl.com'))
     && config.vars?.NUXT_PUBLIC_TURNSTILE_SITE_KEY === '0x4AAAAAAFcWXT8sD-1aKNSc'
-    && config.vars?.VOID_USE_SDK_DB === '1'
   if (!validStaging && !validProduction) {
     throw new Error(`${target} deploy blocked: generated Worker config does not match the approved isolated staging or existing production resources/routes.`)
   }
   if (command === 'check') {
-    console.info(`${target} Worker config verified: ${config.name}; routes=${config.routes.length}; D1/KV/R2 bindings match.`)
+    console.info(`${target} Worker config verified: ${config.name}; routes=${config.routes.length}; PostgreSQL/KV/R2 configuration matches.`)
     process.exit(0)
   }
 }
@@ -102,9 +100,21 @@ const envFile = join(root, '.env')
 if (!existsSync(envFile) && existsSync(devVars)) {
   copyFileSync(devVars, envFile)
 }
+if (existsSync(envFile)) process.loadEnvFile(envFile)
 
 const backupDirectory = join(root, '.void', 'legacy-env', randomUUID())
 const movedFiles = []
+const databaseUrl = target === 'staging'
+  ? process.env.STAGING_DATABASE_URL
+  : target === 'production'
+    ? process.env.DATABASE_URL
+    : process.env.DATABASE_URL
+
+if ((command === 'deploy' || command === 'dev') && !databaseUrl) {
+  throw new Error(target === 'staging'
+    ? 'Set STAGING_DATABASE_URL to the isolated staging PostgreSQL database before starting or deploying staging.'
+    : 'Set DATABASE_URL to the PostgreSQL database for this target before starting or deploying it.')
+}
 
 try {
   if (legacyEnvFiles.length > 0) {
@@ -127,8 +137,8 @@ try {
     cwd: root,
     env: {
       ...process.env,
+      ...(databaseUrl ? { DATABASE_URL: databaseUrl } : {}),
       ...(target ? { VOID_TARGET: target } : command === 'dev' ? { VOID_TARGET: 'local' } : {}),
-      VOID_NUXT_INTEGRATION: '1',
       ...(command === 'build' || command === 'deploy' ? { NODE_OPTIONS: process.env.NODE_OPTIONS || '--max-old-space-size=8192' } : {})
     },
     stdio: 'inherit',

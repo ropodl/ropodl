@@ -1,23 +1,23 @@
-import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
-import { getDatabase } from '../../db'
+import { and, count, desc, eq, inArray, like, or, sql } from 'void/db'
+import { db } from '../../db'
 import { projects, projectTypes } from '../../db/schema'
 import { imageUrl } from '../../utils/content'
 
 export default defineEventHandler(async (event) => {
-  const db = getDatabase(event)
   const query = getQuery(event)
   const typeSlug = typeof query.type === 'string' ? query.type : ''
+  const search = typeof query.q === 'string' ? query.q.trim().slice(0, 100) : ''
   const requestedSize = Number.parseInt(String(query.pageSize || '10'), 10)
-  const pageSize = [10, 25, 50].includes(requestedSize) ? requestedSize : 10
+  const pageSize = [2, 10, 25, 50].includes(requestedSize) ? requestedSize : 10
   const requestedPage = Number.parseInt(String(query.page || '1'), 10)
   // The type filter resolves its slug in SQL, so an unknown slug simply matches no projects.
   const where = and(
     eq(projects.status, 'published'),
-    typeSlug ? inArray(projects.typeId, db.select({ id: projectTypes.id }).from(projectTypes).where(eq(projectTypes.slug, typeSlug))) : undefined
+    typeSlug ? inArray(projects.typeId, db.select({ id: projectTypes.id }).from(projectTypes).where(eq(projectTypes.slug, typeSlug))) : undefined,
+    search ? or(like(projects.title, `%${search}%`), like(projects.summary, `%${search}%`)) : undefined
   )
 
-  // Everything for one page goes to D1 in a single batch (one round trip).
-  const fetchPage = (page: number) => db.batch([
+  const fetchPage = (page: number) => Promise.all([
     db.select({ title: projectTypes.title, slug: projectTypes.slug }).from(projectTypes).where(eq(projectTypes.slug, typeSlug)).limit(1),
     db.select({ total: count() }).from(projects).where(where),
     db.select({
@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
       imageKey: projects.imageKey,
       typeId: projects.typeId,
       createdAt: projects.createdAt,
-      // Aliased because D1 batch rows are keyed by column name, and these would collide with projects.title/slug.
+      // These aliases avoid collisions with the project's title and slug.
       typeTitle: sql<string | null>`${projectTypes.title}`.as('typeTitle'),
       typeSlug: sql<string | null>`${projectTypes.slug}`.as('typeSlug')
     }).from(projects)

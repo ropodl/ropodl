@@ -55,7 +55,7 @@ const errorContent = computed(() => {
 })
 
 useSeoMeta({
-  title: () => `${statusCode.value} — ${errorContent.value.title}`,
+  title: () => `${statusCode.value} - ${errorContent.value.title}`,
   description: () => errorContent.value.description,
   robots: 'noindex, nofollow'
 })
@@ -130,7 +130,7 @@ function getInTouch() {
           @click.prevent="goHome"
         >
           <img
-            src="/icon.svg"
+            src="/icon-v2.svg"
             alt=""
             aria-hidden="true"
             class="size-6"

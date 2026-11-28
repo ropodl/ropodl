@@ -1,7 +1,7 @@
-import { sql } from 'drizzle-orm'
+import { sql } from 'void/db'
 import * as schema from '../db/schema'
 import type { H3Event } from 'h3'
-import { getDatabase } from '../db'
+import { db } from '../db'
 
 type SiteMetric = {
   event: 'contact_conversion' | 'article_feedback'
@@ -10,7 +10,6 @@ type SiteMetric = {
 }
 
 export async function recordSiteMetric(event: H3Event, metric: SiteMetric) {
-  const db = getDatabase(event)
   const now = new Date()
   const day = now.toISOString().slice(0, 10)
   const slug = metric.slug || ''

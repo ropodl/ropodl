@@ -4,6 +4,7 @@ import { authClient } from '../lib/auth-client'
 const route = useRoute()
 const { data: session } = await authClient.useSession(useFetch)
 const sidebarOpen = ref(false)
+const navigationScrollArea = ref<HTMLElement | null>(null)
 
 const navigationGroups = [
   { label: 'Workspace', items: [{ label: 'Overview', to: '/admin', icon: 'i-lucide-layout-dashboard' }] },
@@ -31,8 +32,21 @@ const navigationGroups = [
   ] }
 ]
 
-const pageTitle = computed(() => navigationGroups.flatMap(group => group.items).find(item => item.to === route.path)?.label || 'Workspace')
+const activeNavigationItem = computed(() => navigationGroups
+  .flatMap(group => group.items)
+  .filter(item => route.path === item.to || (item.to !== '/admin' && route.path.startsWith(`${item.to}/`)))
+  .sort((a, b) => b.to.length - a.to.length)[0])
+const pageTitle = computed(() => activeNavigationItem.value?.label || 'Workspace')
 const initials = computed(() => session.value?.user.name?.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() || 'A')
+
+function scrollActiveNavigationIntoView() {
+  navigationScrollArea.value?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+}
+
+watch(() => activeNavigationItem.value?.to, async () => {
+  await nextTick()
+  scrollActiveNavigationIntoView()
+}, { flush: 'post' })
 
 async function signOut() {
   await authClient.signOut()
@@ -43,7 +57,10 @@ function closeSidebarWithEscape(event: KeyboardEvent) {
   if (event.key === 'Escape') sidebarOpen.value = false
 }
 
-onMounted(() => window.addEventListener('keydown', closeSidebarWithEscape))
+onMounted(() => {
+  window.addEventListener('keydown', closeSidebarWithEscape)
+  scrollActiveNavigationIntoView()
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', closeSidebarWithEscape))
 </script>
 
@@ -68,7 +85,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeSidebarWithEsca
     >
       <div class="flex h-[76px] shrink-0 items-center gap-3 border-b border-default px-6">
         <img
-          src="/icon.svg"
+          src="/icon-v2.svg"
           alt=""
           aria-hidden="true"
           class="size-9 object-contain"
@@ -91,7 +108,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeSidebarWithEsca
         />
       </div>
 
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-7 pb-4">
+      <div
+        ref="navigationScrollArea"
+        class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-7 pb-4"
+      >
         <nav
           class="space-y-5"
           aria-label="Admin navigation"
@@ -109,18 +129,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeSidebarWithEsca
                 :key="item.to"
                 :to="item.to"
                 class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors"
-                :class="route.path === item.to ? 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/15' : 'text-muted hover:bg-elevated hover:text-highlighted'"
-                :aria-current="route.path === item.to ? 'page' : undefined"
+                :class="activeNavigationItem?.to === item.to ? 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/15' : 'text-muted hover:bg-elevated hover:text-highlighted'"
+                :aria-current="activeNavigationItem?.to === item.to ? 'page' : undefined"
                 @click="sidebarOpen = false"
               >
                 <UIcon
                   :name="item.icon"
                   class="size-[17px] transition-colors"
-                  :class="route.path === item.to ? 'text-primary' : 'text-dimmed group-hover:text-toned'"
+                  :class="activeNavigationItem?.to === item.to ? 'text-primary' : 'text-dimmed group-hover:text-toned'"
                 />
                 <span>{{ item.label }}</span>
                 <span
-                  v-if="route.path === item.to"
+                  v-if="activeNavigationItem?.to === item.to"
                   class="ml-auto size-1.5 rounded-full bg-primary"
                 />
               </NuxtLink>

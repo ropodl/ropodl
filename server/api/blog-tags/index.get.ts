@@ -1,9 +1,8 @@
-import { asc, count } from 'drizzle-orm'
-import { getDatabase } from '../../db'
+import { asc, count } from 'void/db'
+import { db } from '../../db'
 import { blogTags } from '../../db/schema'
 
 export default defineEventHandler(async (event) => {
-  const db = getDatabase(event)
   const query = getQuery(event)
   if (query.page === undefined && query.pageSize === undefined) {
     return db.select({ title: blogTags.title, slug: blogTags.slug }).from(blogTags).orderBy(asc(blogTags.title))

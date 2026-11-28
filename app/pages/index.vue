@@ -27,10 +27,12 @@ const getCachedPayload = (key: string) => nuxtApp.payload.data[key] || nuxtApp.s
 
 const [{ data: projects }, { data: posts }, { data: page }] = await Promise.all([
   useFetch<PaginatedResponse<ProjectRecord>>('/api/projects', {
+    query: { pageSize: 2 },
     default: () => ({ items: [], page: 1, totalPages: 1 }),
     getCachedData: getCachedPayload
   }),
   useFetch<PaginatedResponse<BlogPost>>('/api/blogs', {
+    query: { pageSize: 2 },
     default: () => ({ items: [], page: 1, totalPages: 1 }),
     getCachedData: getCachedPayload
   }),
@@ -49,20 +51,20 @@ const blogsEyebrow = computed(() => {
 })
 const siteOrigin = useSiteOrigin()
 
-const featuredProjects = computed(() => projects.value?.items.slice(0, 3) ?? [])
-const recentPosts = computed(() => posts.value?.items.slice(0, 3) ?? [])
+const featuredProjects = computed(() => projects.value?.items.slice(0, 2) ?? [])
+const recentPosts = computed(() => posts.value?.items.slice(0, 2) ?? [])
 const hasPosts = computed(() => recentPosts.value.length > 0)
 const homeDescription = 'Full-stack developer and designer in Kathmandu. Selected work with Vue, Nuxt, and Laravel.'
 
 usePageSeo(() => ({
-  title: page.value?.seoTitle || 'Saroj Poudel — Full-stack developer & designer',
+  title: page.value?.seoTitle || 'Saroj Poudel - Full-stack developer & designer',
   description: page.value?.seoDescription || homeDescription,
-  image: '/social-card.png',
-  imageAlt: 'Saroj Poudel — Full-stack developer and designer',
+  image: '/social-card-v2.png',
+  imageAlt: 'Saroj Poudel - Full-stack developer and designer',
   schema: {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    'name': page.value?.seoTitle || 'Saroj Poudel — Full-stack developer & designer',
+    'name': page.value?.seoTitle || 'Saroj Poudel - Full-stack developer & designer',
     'description': page.value?.seoDescription || homeDescription,
     'mainEntity': { '@id': `${siteOrigin}/#person` },
     'hasPart': {
@@ -103,8 +105,8 @@ function year(value: string | number) {
           class="absolute -inset-3 rounded-full bg-primary/20 blur-2xl"
         />
         <img
-          src="/saroj-poudel-128.webp"
-          srcset="/saroj-poudel-128.webp 128w, /saroj-poudel-320.webp 320w, /saroj-poudel.webp 512w"
+          src="/saroj-poudel-128-v2.webp"
+          srcset="/saroj-poudel-128-v2.webp 128w, /saroj-poudel-320-v2.webp 320w, /saroj-poudel-512-v2.webp 512w"
           sizes="(min-width: 640px) 160px, 128px"
           alt="Saroj Poudel"
           width="160"
@@ -179,7 +181,7 @@ function year(value: string | number) {
         >
           <NuxtLink
             :to="`/blogs/${post.slug}`"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             :aria-label="`Read ${post.title}`"
             class="group block rounded-xl border border-default bg-elevated/30 transition-colors hover:border-primary/30 hover:bg-elevated/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
@@ -260,7 +262,7 @@ function year(value: string | number) {
         >
           <NuxtLink
             :to="`/projects/${project.slug}`"
-            prefetch-on="visibility"
+            prefetch-on="interaction"
             :aria-label="`View ${project.title} project case study`"
             class="group block overflow-hidden rounded-2xl border border-default bg-elevated/50 transition-colors hover:border-primary/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >

@@ -9,52 +9,46 @@ import { hashPassword } from 'better-auth/crypto'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const configPath = join(root, '.void-wrangler.jsonc')
 const config = JSON.parse(await (await import('node:fs/promises')).readFile(configPath, 'utf8'))
-const stagingD1Id = '4a48d6f4-a382-410b-b098-46181da2362b'
-const databaseName = 'saroj-portfolio-staging'
 const origin = 'https://saroj-portfolio-staging.sarox14.workers.dev'
-const stagingBucket = 'saroj-portfolio-staging-uploads'
 
 if (config.name !== 'saroj-portfolio-staging'
   || config.workers_dev !== true
   || (config.routes?.length ?? 0) !== 0
-  || config.d1_databases?.find(binding => binding.binding === 'DB')?.database_id !== stagingD1Id) {
+  || config.d1_databases?.length) {
   throw new Error('Staging auth smoke test refused to run: generated config is not isolated staging.')
 }
+if (!process.env.STAGING_DATABASE_URL) throw new Error('Set STAGING_DATABASE_URL to the isolated staging PostgreSQL database before running the auth smoke test.')
 
 function sqlQuote(value) {
   return `'${String(value).replaceAll(/'/g, '\u0027\u0027')}'`
 }
 
-function runWrangler(args) {
-  const executable = join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'wrangler.cmd' : 'wrangler')
-  const result = spawnSync(executable, ['--config', configPath, ...args], {
+function runVoid(args) {
+  const executable = join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'void.cmd' : 'void')
+  const result = spawnSync(executable, ['db', 'execute', '--remote', ...args], {
     cwd: root,
+    env: { ...process.env, DATABASE_URL: process.env.STAGING_DATABASE_URL },
     stdio: 'inherit',
     shell: process.platform === 'win32'
   })
   if (result.error) throw result.error
-  if (result.status !== 0) throw new Error(`Wrangler exited with status ${result.status}.`)
+  if (result.status !== 0) throw new Error(`Void database execution exited with status ${result.status}.`)
 }
 
 const userId = randomUUID()
 const email = `void-staging-${userId}@example.invalid`
 const password = randomBytes(32).toString('base64url')
 const passwordHash = await hashPassword(password)
-const now = Date.now()
+const now = new Date().toISOString()
 const directory = mkdtempSync(join(tmpdir(), 'void-staging-auth-'))
 const sqlFile = join(directory, 'seed.sql')
 const cleanupSql = `DELETE FROM "user" WHERE id = ${sqlQuote(userId)};`
-const objectKey = `uploads/${userId}/void-staging-smoke.txt`
-const objectContents = `staging-r2-smoke:${userId}`
-const objectFile = join(directory, 'smoke.txt')
-writeFileSync(objectFile, objectContents, { mode: 0o600 })
 let seeded = false
-let objectUploaded = false
 
 try {
-  const seedSql = `INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt) VALUES (${sqlQuote(userId)}, 'Void Staging Smoke', ${sqlQuote(email)}, 1, ${now}, ${now});\nINSERT INTO "account" (id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES (${sqlQuote(randomUUID())}, ${sqlQuote(userId)}, 'credential', ${sqlQuote(userId)}, ${sqlQuote(passwordHash)}, ${now}, ${now});\n`
+  const seedSql = `INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES (${sqlQuote(userId)}, 'Void Staging Smoke', ${sqlQuote(email)}, TRUE, ${sqlQuote(now)}, ${sqlQuote(now)});\nINSERT INTO "account" (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt") VALUES (${sqlQuote(randomUUID())}, ${sqlQuote(userId)}, 'credential', ${sqlQuote(userId)}, ${sqlQuote(passwordHash)}, ${sqlQuote(now)}, ${sqlQuote(now)});\n`
   writeFileSync(sqlFile, seedSql, { mode: 0o600 })
-  runWrangler(['d1', 'execute', databaseName, '--remote', '--file', sqlFile])
+  runVoid(['--file', sqlFile])
   seeded = true
 
   const signIn = await fetch(`${origin}/api/auth/sign-in/email`, {
@@ -76,21 +70,9 @@ try {
   await protectedResponse.body?.cancel()
   if (protectedResponse.status !== 200) throw new Error(`Authenticated staging GET /api/admin/blogs returned HTTP ${protectedResponse.status}.`)
   console.info('Staging auth smoke passed: email sign-in created a session and the protected admin API returned HTTP 200.')
-
-  runWrangler(['r2', 'object', 'put', `${stagingBucket}/${objectKey}`, '--remote', '--file', objectFile, '--content-type', 'text/plain'])
-  objectUploaded = true
-  const objectResponse = await fetch(`${origin}/api/uploads/${objectKey}`, { signal: AbortSignal.timeout(15000) })
-  const downloadedObject = await objectResponse.text()
-  if (objectResponse.status !== 200 || downloadedObject !== objectContents) {
-    throw new Error(`Staging R2 round trip failed: GET returned HTTP ${objectResponse.status}.`)
-  }
-  console.info('Staging R2 smoke passed: uploaded test object was served by the Worker with matching contents.')
 } finally {
-  if (objectUploaded) {
-    runWrangler(['r2', 'object', 'delete', `${stagingBucket}/${objectKey}`, '--remote'])
-  }
   if (seeded) {
-    runWrangler(['d1', 'execute', databaseName, '--remote', '--command', cleanupSql])
+    runVoid([cleanupSql])
   }
   rmSync(directory, { recursive: true, force: true })
 }

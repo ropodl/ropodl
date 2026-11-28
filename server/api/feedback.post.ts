@@ -1,5 +1,5 @@
-import { and, eq } from 'drizzle-orm'
-import { getDatabase } from '../db'
+import { and, eq } from 'void/db'
+import { db } from '../db'
 import { blogs } from '../db/schema'
 import { enforceRateLimit } from '../utils/cloudflare'
 import { recordSiteMetric } from '../utils/metrics'
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Choose a feedback option for a valid article.' })
   }
 
-  const [post] = await getDatabase(event).select({ id: blogs.id }).from(blogs)
+  const [post] = await db.select({ id: blogs.id }).from(blogs)
     .where(and(eq(blogs.slug, slug), eq(blogs.status, 'published')))
     .limit(1)
   if (!post) throw createError({ statusCode: 404, statusMessage: 'Article not found.' })

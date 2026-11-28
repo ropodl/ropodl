@@ -22,7 +22,7 @@ const child = spawn(process.execPath, ['scripts/void-command.mjs', 'dev', '--hos
 
 try {
   let ready = false
-  for (let attempt = 0; attempt < 40; attempt++) {
+  for (let attempt = 0; attempt < 300; attempt++) {
     if (child.exitCode !== null) throw new Error(`Void dev server exited early with code ${child.exitCode}.`)
     try {
       const response = await fetch(`http://127.0.0.1:${port}${smokePaths[0]}`, { signal: AbortSignal.timeout(1500) })

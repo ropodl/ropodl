@@ -1,4 +1,4 @@
-import { getDatabase } from '../../../db'
+import { db } from '../../../db'
 import { sitePages } from '../../../db/schema'
 import { requireContentAdmin } from '../../../utils/content'
 import { sitePageDefaults } from '../../../../shared/site-pages'
@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
   await requireContentAdmin(event)
   let saved: typeof sitePages.$inferSelect[] = []
   try {
-    saved = await getDatabase(event).select().from(sitePages)
+    saved = await db.select().from(sitePages)
   } catch (error) {
     console.warn('Failed to load saved site pages.', error)
   }

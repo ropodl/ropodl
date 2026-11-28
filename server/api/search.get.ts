@@ -1,5 +1,5 @@
-import { and, desc, eq, like, or } from 'drizzle-orm'
-import { getDatabase } from '../db'
+import { and, desc, eq, like, or } from 'void/db'
+import { db } from '../db'
 import { blogs, projects, projectTypes } from '../db/schema'
 
 export default defineEventHandler(async (event) => {
@@ -10,7 +10,6 @@ export default defineEventHandler(async (event) => {
   const pattern = `%${query.replace(/[%_\\]/g, '')}%`
   if (pattern === '%%') return { items: [] }
 
-  const db = getDatabase(event)
   const [articles, matchingProjects] = await Promise.all([
     db.select({
       title: blogs.title,

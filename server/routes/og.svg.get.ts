@@ -19,12 +19,12 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const rawTitle = String(query.title || 'Saroj Poudel').slice(0, 120)
   const description = escapeXml(String(query.description || 'Full-stack developer and designer').slice(0, 180))
-  const isHomeTitle = /^Saroj Poudel\s*[—|:-]/i.test(rawTitle)
+  const isHomeTitle = /^Saroj Poudel\s*[-|:-]/i.test(rawTitle)
   const title = escapeXml(isHomeTitle ? 'Saroj Poudel' : rawTitle)
-  const role = escapeXml(isHomeTitle ? rawTitle.replace(/^Saroj Poudel\s*[—|:-]\s*/i, '').replace(/\s*&\s*/g, ' and ') : '')
+  const role = escapeXml(isHomeTitle ? rawTitle.replace(/^Saroj Poudel\s*[-|:-]\s*/i, '').replace(/\s*&\s*/g, ' and ') : '')
   const [avatarData, faviconData] = await Promise.all([
-    embeddedAsset(event, '/saroj-poudel.webp', 'image/webp'),
-    embeddedAsset(event, '/icon.svg', 'image/svg+xml')
+    embeddedAsset(event, '/saroj-poudel-512-v2.webp', 'image/webp'),
+    embeddedAsset(event, '/icon-v2.svg', 'image/svg+xml')
   ])
   const avatar = avatarData
     ? `<image href="${avatarData}" x="942" y="102" width="136" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>`

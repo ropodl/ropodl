@@ -37,7 +37,7 @@ defineProps<{ items: RelatedItem[], kind: 'blogs' | 'projects' }>()
         :transition="{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }"
       >
         <NuxtLink
-          prefetch-on="visibility"
+          prefetch-on="interaction"
           :to="`/${kind}/${item.slug}`"
           class="group block overflow-hidden rounded-xl border border-default bg-elevated/40 transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >

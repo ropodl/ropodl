@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": {
-    "$schema": "node_modules/wrangler/config-schema.json",
+    "$schema": "node_modules/void/schema.json",
     "name": "saroj-portfolio",
     "main": ".output/server/index.mjs",
     "compatibility_date": "2026-10-19",
@@ -24,8 +24,7 @@
       "enabled": true
     },
     "vars": {
-      "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAFcWXT8sD-1aKNSc",
-      "VOID_USE_SDK_DB": "1"
+      "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAFcWXT8sD-1aKNSc"
     },
     "routes": [
       {
@@ -44,14 +43,6 @@
     "observability": {
       "enabled": true
     },
-    "d1_databases": [
-      {
-        "binding": "DB",
-        "database_name": "saroj-portfolio",
-        "database_id": "0f520c80-6ce7-4462-892c-ff1b94033a8a",
-        "migrations_dir": "./db/migrations"
-      }
-    ],
     "kv_namespaces": [
       {
         "binding": "APP_KV",
@@ -62,6 +53,12 @@
       {
         "binding": "UPLOADS",
         "bucket_name": "saroj-portfolio-uploads"
+      }
+    ],
+    "hyperdrive": [
+      {
+        "binding": "HYPERDRIVE",
+        "id": "24208d76ff924f0bbdfc000a4bcae0d0"
       }
     ],
     "send_email": [
@@ -117,7 +114,7 @@
     ]
   },
   "resolved": {
-    "$schema": "node_modules/wrangler/config-schema.json",
+    "$schema": "node_modules/void/schema.json",
     "name": "saroj-portfolio",
     "main": ".output/server/index.mjs",
     "compatibility_date": "2026-10-19",
@@ -126,6 +123,7 @@
       "nodejs_als"
     ],
     "workers_dev": false,
+    "preview_urls": true,
     "placement": {
       "mode": "smart"
     },
@@ -140,8 +138,7 @@
       "enabled": true
     },
     "vars": {
-      "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAFcWXT8sD-1aKNSc",
-      "VOID_USE_SDK_DB": "1"
+      "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAFcWXT8sD-1aKNSc"
     },
     "routes": [
       {
@@ -160,24 +157,29 @@
     "observability": {
       "enabled": true
     },
-    "d1_databases": [
-      {
-        "binding": "DB",
-        "database_name": "saroj-portfolio",
-        "database_id": "0f520c80-6ce7-4462-892c-ff1b94033a8a",
-        "migrations_dir": "./db/migrations"
-      }
-    ],
     "kv_namespaces": [
       {
         "binding": "APP_KV",
         "id": "c8754fbadfec403ea745402fb1ba0057"
+      },
+      {
+        "binding": "ISR_CACHE",
+        "id": "484f834ddb3f474c8d3090485b2afe7e"
       }
     ],
     "r2_buckets": [
       {
         "binding": "UPLOADS",
         "bucket_name": "saroj-portfolio-uploads"
+      }
+    ],
+    "send_email": [
+      {
+        "name": "EMAIL",
+        "destination_address": "hello@ropodl.com",
+        "allowed_sender_addresses": [
+          "hello@ropodl.com"
+        ]
       }
     ],
     "ratelimits": [
@@ -223,16 +225,12 @@
       }
     ],
     "account_id": "70c2dc2834e8250e21d939f6f383a704",
-    "preview_urls": true,
-    "send_email": [
+    "hyperdrive": [
       {
-        "name": "EMAIL",
-        "destination_address": "hello@ropodl.com",
-        "allowed_sender_addresses": [
-          "hello@ropodl.com"
-        ]
+        "binding": "HYPERDRIVE",
+        "id": "24208d76ff924f0bbdfc000a4bcae0d0"
       }
     ]
   },
-  "text": "{\n  \"$schema\": \"node_modules/wrangler/config-schema.json\",\n  \"name\": \"saroj-portfolio\",\n  \"main\": \".output/server/index.mjs\",\n  \"compatibility_date\": \"2026-10-19\",\n  \"compatibility_flags\": [\n    \"nodejs_compat\",\n    \"nodejs_als\"\n  ],\n  \"workers_dev\": false,\n  \"placement\": {\n    \"mode\": \"smart\"\n  },\n  \"ai\": {\n    \"binding\": \"AI\",\n    \"remote\": true\n  },\n  \"images\": {\n    \"binding\": \"IMAGES\"\n  },\n  \"cache\": {\n    \"enabled\": true\n  },\n  \"vars\": {\n    \"NUXT_PUBLIC_TURNSTILE_SITE_KEY\": \"0x4AAAAAAFcWXT8sD-1aKNSc\",\n    \"VOID_USE_SDK_DB\": \"1\"\n  },\n  \"routes\": [\n    {\n      \"pattern\": \"ropodl.com/*\",\n      \"zone_name\": \"ropodl.com\"\n    },\n    {\n      \"pattern\": \"www.ropodl.com/*\",\n      \"zone_name\": \"ropodl.com\"\n    }\n  ],\n  \"assets\": {\n    \"directory\": \".output/public\",\n    \"binding\": \"ASSETS\"\n  },\n  \"observability\": {\n    \"enabled\": true\n  },\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"saroj-portfolio\",\n      \"database_id\": \"0f520c80-6ce7-4462-892c-ff1b94033a8a\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"APP_KV\",\n      \"id\": \"c8754fbadfec403ea745402fb1ba0057\"\n    }\n  ],\n  \"r2_buckets\": [\n    {\n      \"binding\": \"UPLOADS\",\n      \"bucket_name\": \"saroj-portfolio-uploads\"\n    }\n  ],\n  \"ratelimits\": [\n    {\n      \"name\": \"CONTACT_LIMITER\",\n      \"namespace_id\": \"810271\",\n      \"simple\": {\n        \"limit\": 5,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"LOGIN_LIMITER\",\n      \"namespace_id\": \"810272\",\n      \"simple\": {\n        \"limit\": 10,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"UPLOADS_LIMITER\",\n      \"namespace_id\": \"810273\",\n      \"simple\": {\n        \"limit\": 20,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"AUDIO_LIMITER\",\n      \"namespace_id\": \"810274\",\n      \"simple\": {\n        \"limit\": 3,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"FEEDBACK_LIMITER\",\n      \"namespace_id\": \"810275\",\n      \"simple\": {\n        \"limit\": 10,\n        \"period\": 60\n      }\n    }\n  ],\n  \"account_id\": \"70c2dc2834e8250e21d939f6f383a704\",\n  \"preview_urls\": true,\n  \"send_email\": [\n    {\n      \"name\": \"EMAIL\",\n      \"destination_address\": \"hello@ropodl.com\",\n      \"allowed_sender_addresses\": [\n        \"hello@ropodl.com\"\n      ]\n    }\n  ]\n}\n"
+  "text": "{\n  \"$schema\": \"node_modules/void/schema.json\",\n  \"name\": \"saroj-portfolio\",\n  \"main\": \".output/server/index.mjs\",\n  \"compatibility_date\": \"2026-10-19\",\n  \"compatibility_flags\": [\n    \"nodejs_compat\",\n    \"nodejs_als\"\n  ],\n  \"workers_dev\": false,\n  \"preview_urls\": true,\n  \"placement\": {\n    \"mode\": \"smart\"\n  },\n  \"ai\": {\n    \"binding\": \"AI\",\n    \"remote\": true\n  },\n  \"images\": {\n    \"binding\": \"IMAGES\"\n  },\n  \"cache\": {\n    \"enabled\": true\n  },\n  \"vars\": {\n    \"NUXT_PUBLIC_TURNSTILE_SITE_KEY\": \"0x4AAAAAAFcWXT8sD-1aKNSc\"\n  },\n  \"routes\": [\n    {\n      \"pattern\": \"ropodl.com/*\",\n      \"zone_name\": \"ropodl.com\"\n    },\n    {\n      \"pattern\": \"www.ropodl.com/*\",\n      \"zone_name\": \"ropodl.com\"\n    }\n  ],\n  \"assets\": {\n    \"directory\": \".output/public\",\n    \"binding\": \"ASSETS\"\n  },\n  \"observability\": {\n    \"enabled\": true\n  },\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"APP_KV\",\n      \"id\": \"c8754fbadfec403ea745402fb1ba0057\"\n    },\n    {\n      \"binding\": \"ISR_CACHE\",\n      \"id\": \"484f834ddb3f474c8d3090485b2afe7e\"\n    }\n  ],\n  \"r2_buckets\": [\n    {\n      \"binding\": \"UPLOADS\",\n      \"bucket_name\": \"saroj-portfolio-uploads\"\n    }\n  ],\n  \"send_email\": [\n    {\n      \"name\": \"EMAIL\",\n      \"destination_address\": \"hello@ropodl.com\",\n      \"allowed_sender_addresses\": [\n        \"hello@ropodl.com\"\n      ]\n    }\n  ],\n  \"ratelimits\": [\n    {\n      \"name\": \"CONTACT_LIMITER\",\n      \"namespace_id\": \"810271\",\n      \"simple\": {\n        \"limit\": 5,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"LOGIN_LIMITER\",\n      \"namespace_id\": \"810272\",\n      \"simple\": {\n        \"limit\": 10,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"UPLOADS_LIMITER\",\n      \"namespace_id\": \"810273\",\n      \"simple\": {\n        \"limit\": 20,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"AUDIO_LIMITER\",\n      \"namespace_id\": \"810274\",\n      \"simple\": {\n        \"limit\": 3,\n        \"period\": 60\n      }\n    },\n    {\n      \"name\": \"FEEDBACK_LIMITER\",\n      \"namespace_id\": \"810275\",\n      \"simple\": {\n        \"limit\": 10,\n        \"period\": 60\n      }\n    }\n  ],\n  \"account_id\": \"70c2dc2834e8250e21d939f6f383a704\",\n  \"hyperdrive\": [\n    {\n      \"binding\": \"HYPERDRIVE\",\n      \"id\": \"24208d76ff924f0bbdfc000a4bcae0d0\"\n    }\n  ]\n}\n"
 }

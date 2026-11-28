@@ -39,19 +39,19 @@ const sections = computed(() => blockDocument.value?.blocks.flatMap((block, inde
 ) || [])
 
 usePageSeo(() => {
-  if (!project.value) return { title: 'Projects — Saroj Poudel', description: '' }
+  if (!project.value) return { title: 'Projects - Saroj Poudel', description: '' }
 
   const pageUrl = `${siteOrigin}/projects/${project.value.slug}`
   const image = project.value.imageUrl
     ? new URL(project.value.imageUrl, siteOrigin).href
-    : `${siteOrigin}/social-card.png`
+    : `${siteOrigin}/social-card-v2.png`
 
   return {
     title: project.value.seoTitle || project.value.title,
     description: project.value.seoDescription || project.value.summary || '',
     robots: isPreview.value ? 'noindex, nofollow' : undefined,
-    image: project.value.imageUrl || '/social-card.png',
-    imageAlt: `${project.value.title} — project cover`,
+    image: project.value.imageUrl || '/social-card-v2.png',
+    imageAlt: `${project.value.title} - project cover`,
     type: 'article',
     publishedTime: project.value.publishedAt || project.value.createdAt,
     modifiedTime: project.value.updatedAt,
@@ -125,7 +125,7 @@ usePageSeo(() => {
           <ol class="flex flex-wrap items-center gap-2">
             <li>
               <NuxtLink
-                prefetch-on="visibility"
+                prefetch-on="interaction"
                 to="/"
                 class="transition-colors hover:text-primary"
               >
@@ -140,7 +140,7 @@ usePageSeo(() => {
             </li>
             <li>
               <NuxtLink
-                prefetch-on="visibility"
+                prefetch-on="interaction"
                 to="/projects"
                 class="transition-colors hover:text-primary"
               >
@@ -243,7 +243,7 @@ usePageSeo(() => {
           <div class="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(239,68,68,0.13),transparent_60%)]">
             <NuxtImg
               :src="project.imageUrl"
-              :alt="`${project.title} — project cover`"
+              :alt="`${project.title} - project cover`"
               width="1600"
               height="1000"
               sizes="sm:100vw md:100vw lg:1200px"
@@ -336,7 +336,7 @@ usePageSeo(() => {
             :transition="{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }"
           >
             <NuxtLink
-              prefetch-on="visibility"
+              prefetch-on="interaction"
               :to="`/projects/${project.previous.slug}`"
               class="group block rounded-xl border border-default p-4 transition-colors hover:border-primary/40 hover:bg-elevated/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
@@ -360,7 +360,7 @@ usePageSeo(() => {
             class="sm:col-start-2"
           >
             <NuxtLink
-              prefetch-on="visibility"
+              prefetch-on="interaction"
               :to="`/projects/${project.next.slug}`"
               class="group block rounded-xl border border-default p-4 text-left transition-colors hover:border-primary/40 hover:bg-elevated/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >

@@ -1,5 +1,5 @@
-import { eq } from 'drizzle-orm'
-import { getDatabase } from '../../db'
+import { eq } from 'void/db'
+import { db } from '../../db'
 import { blogs, projects } from '../../db/schema'
 import { getCloudflareEnv } from '../../utils/cloudflare'
 import { requireContentAdmin } from '../../utils/content'
@@ -13,7 +13,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Media file not found.' })
   }
 
-  const db = getDatabase(event)
   const [blogReference] = await db.select({ id: blogs.id }).from(blogs).where(eq(blogs.imageKey, key)).limit(1)
   const [projectReference] = await db.select({ id: projects.id }).from(projects).where(eq(projects.imageKey, key)).limit(1)
   if (blogReference || projectReference) {

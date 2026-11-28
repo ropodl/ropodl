@@ -1,28 +1,40 @@
-import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
-import { getDatabase } from '../../db'
+import { and, count, desc, eq, inArray, like, or, sql } from 'void/db'
+import { db } from '../../db'
 import { blogs, blogCategories, blogTagLinks, blogTags } from '../../db/schema'
+import type { BlogPostFormat } from '../../../shared/types/blog-post-format'
 import { imageUrl } from '../../utils/content'
 
-const pageSize = 10
-
 export default defineEventHandler(async (event) => {
-  const db = getDatabase(event)
   const query = getQuery(event)
+  const requestedSize = Number.parseInt(String(query.pageSize || '10'), 10)
+  const pageSize = [2, 10, 25, 50].includes(requestedSize) ? requestedSize : 10
   const categorySlug = typeof query.category === 'string' ? query.category : ''
   const tagSlug = typeof query.tag === 'string' ? query.tag : ''
+  const search = typeof query.q === 'string' ? query.q.trim().slice(0, 100) : ''
+  const postFormat = typeof query.format === 'string' ? query.format : ''
   const requestedPage = Number.parseInt(String(query.page || '1'), 10)
+  const searchPattern = `%${search}%`
   // Filters resolve slugs in SQL, so an unknown slug simply matches no posts.
   const where = and(
     eq(blogs.status, 'published'),
+    postFormat ? eq(blogs.postFormat, postFormat as BlogPostFormat) : undefined,
     categorySlug ? inArray(blogs.categoryId, db.select({ id: blogCategories.id }).from(blogCategories).where(eq(blogCategories.slug, categorySlug))) : undefined,
-    tagSlug ? inArray(blogs.id, db.select({ blogId: blogTagLinks.blogId }).from(blogTagLinks).innerJoin(blogTags, eq(blogTagLinks.tagId, blogTags.id)).where(eq(blogTags.slug, tagSlug))) : undefined
+    tagSlug ? inArray(blogs.id, db.select({ blogId: blogTagLinks.blogId }).from(blogTagLinks).innerJoin(blogTags, eq(blogTagLinks.tagId, blogTags.id)).where(eq(blogTags.slug, tagSlug))) : undefined,
+    search
+      ? or(
+          like(blogs.title, searchPattern),
+          like(blogs.summary, searchPattern),
+          inArray(blogs.categoryId, db.select({ id: blogCategories.id }).from(blogCategories).where(like(blogCategories.title, searchPattern))),
+          inArray(blogs.id, db.select({ blogId: blogTagLinks.blogId }).from(blogTagLinks).innerJoin(blogTags, eq(blogTagLinks.tagId, blogTags.id)).where(like(blogTags.title, searchPattern)))
+        )
+      : undefined
   )
 
-  // Everything for one page goes to D1 in a single batch (one round trip).
+  // Fetch page metadata and content concurrently from PostgreSQL.
   const fetchPage = (page: number) => {
     const offset = (page - 1) * pageSize
     const pageIds = db.select({ id: blogs.id }).from(blogs).where(where).orderBy(desc(blogs.createdAt), desc(blogs.id)).limit(pageSize).offset(offset)
-    return db.batch([
+    return Promise.all([
       db.select({ title: blogCategories.title, slug: blogCategories.slug }).from(blogCategories).where(eq(blogCategories.slug, categorySlug)).limit(1),
       db.select({ title: blogTags.title, slug: blogTags.slug }).from(blogTags).where(eq(blogTags.slug, tagSlug)).limit(1),
       db.select({ total: count() }).from(blogs).where(where),
@@ -35,7 +47,7 @@ export default defineEventHandler(async (event) => {
         postFormat: blogs.postFormat,
         createdAt: blogs.createdAt,
         publishedAt: blogs.publishedAt,
-        // Aliased because D1 batch rows are keyed by column name, and these would collide with blogs.title/slug.
+        // These aliases avoid collisions with the blog's title and category fields.
         categoryTitle: sql<string | null>`${blogCategories.title}`.as('categoryTitle'),
         categorySlug: sql<string | null>`${blogCategories.slug}`.as('categorySlug')
       }).from(blogs)

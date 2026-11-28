@@ -17,7 +17,7 @@ export const sitePageDefaults: Record<string, { label: string, content: Record<s
       projectsEmpty: 'New projects are on the way.',
       blogsEmpty: 'No blog posts yet.'
     },
-    seoTitle: 'Saroj Poudel — Full-stack developer & designer',
+    seoTitle: 'Saroj Poudel - Full-stack developer & designer',
     seoDescription: 'Full-stack developer and designer in Kathmandu. Selected work with Vue, Nuxt, and Laravel.'
   },
   about: {
@@ -39,11 +39,11 @@ export const sitePageDefaults: Record<string, { label: string, content: Record<s
       journey: 'The journey',
       experienceTitle: 'Experience',
       experienceIntro: 'A few of the teams and roles that have shaped how I approach design and development.',
-      experience: 'Software Engineer | Aayulogic Pvt. Ltd. | 2024 — Present\nFreelance Web Designer & Developer | API Technology Pvt. Ltd. | 2021 — 2024 | Designed, built, and maintained the company website on Nuxt 3 as its sole developer; Also produced video content for the company\nChief Technology Officer | SoftMahal Technologies | 2019 — 2023 | Led delivery of websites and admin panels for businesses, government, schools, and NGOs, including the Department of Drinking Water, Little Buddha College, and PHRD Nepal; Ran hosting and deployments for internal and client software across DigitalOcean, cPanel, and WHMCS\nGraphic / Web Designer | Fivonest Technology | 2018 — 2019 | Designed graphics for client Facebook pages and websites such as Cakesewa; Started building front ends with Bootstrap, jQuery, and vanilla JavaScript',
+      experience: 'Software Engineer | Aayulogic Pvt. Ltd. | 2024 - Present\nFreelance Web Designer & Developer | API Technology Pvt. Ltd. | 2021 - 2024 | Designed, built, and maintained the company website on Nuxt 3 as its sole developer; Also produced video content for the company\nChief Technology Officer | SoftMahal Technologies | 2019 - 2023 | Led delivery of websites and admin panels for businesses, government, schools, and NGOs, including the Department of Drinking Water, Little Buddha College, and PHRD Nepal; Ran hosting and deployments for internal and client software across DigitalOcean, cPanel, and WHMCS\nGraphic / Web Designer | Fivonest Technology | 2018 - 2019 | Designed graphics for client Facebook pages and websites such as Cakesewa; Started building front ends with Bootstrap, jQuery, and vanilla JavaScript',
       educationEyebrow: 'Foundations',
       educationTitle: 'Education',
       educationIntro: 'A foundation spanning software engineering and computer science.',
-      education: 'Bachelor of Science in Computer Science and Information Technology | Sagarmatha College of Science and Technology | 2021 — Present\nBachelor of Software Engineering | Nepal College of Information Technology | 2014 — 2017',
+      education: 'Bachelor of Science in Computer Science and Information Technology | Sagarmatha College of Science and Technology | 2021 - Present\nBachelor of Software Engineering | Nepal College of Information Technology | 2014 - 2017',
       button: 'Get in touch'
     },
     seoTitle: 'About Saroj Poudel',
@@ -68,7 +68,7 @@ export const sitePageDefaults: Record<string, { label: string, content: Record<s
       heading: 'Blog',
       description: 'Writing about frontend development, design, and the process of making things for the web.'
     },
-    seoTitle: 'Blog — Saroj Poudel',
+    seoTitle: 'Blog - Saroj Poudel',
     seoDescription: 'Writing about frontend development, design, and making things for the web.'
   },
   projects: {
@@ -78,7 +78,7 @@ export const sitePageDefaults: Record<string, { label: string, content: Record<s
       heading: 'Projects',
       description: 'A selection of interfaces, experiments, and digital products shaped with care from the first sketch to the final detail.'
     },
-    seoTitle: 'Projects — Saroj Poudel',
+    seoTitle: 'Projects - Saroj Poudel',
     seoDescription: 'Selected interfaces, experiments, and digital products by Saroj Poudel.'
   }
 }

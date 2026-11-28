@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ropodl-pwa-v5'
-const PRECACHE = ['/offline.html', '/icon.svg']
+const CACHE_NAME = 'ropodl-pwa-v6'
+const PRECACHE = ['/offline.html', '/icon-v2.svg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()))

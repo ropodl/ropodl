@@ -1,0 +1,2 @@
+ALTER TABLE "blogs" ADD CONSTRAINT "blogs_categoryId_blog_categories_id_fk" FOREIGN KEY ("categoryId") REFERENCES "public"."blog_categories"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "projects" ADD CONSTRAINT "projects_typeId_project_types_id_fk" FOREIGN KEY ("typeId") REFERENCES "public"."project_types"("id") ON DELETE set null ON UPDATE no action;

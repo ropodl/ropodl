@@ -16,7 +16,7 @@ const workSteps = computed(() => (copy.value.howIWorkSteps || '').split('\n').ma
 const faqs = [
   {
     question: 'What do you specialize in?',
-    answer: 'Full-stack product work with Vue, Nuxt, and Laravel — from interface design through backend services, launch, and ongoing maintenance.'
+    answer: 'Full-stack product work with Vue, Nuxt, and Laravel, from interface design through backend services, launch, and ongoing maintenance.'
   },
   {
     question: 'Do you handle both design and development?',
@@ -35,7 +35,7 @@ const aboutDescription = 'Learn about Saroj Poudel, a full-stack developer and d
 usePageSeo(() => ({
   title: page.value?.seoTitle || 'About Saroj Poudel',
   description: page.value?.seoDescription || aboutDescription,
-  image: '/saroj-poudel.webp',
+  image: '/saroj-poudel-512-v2.webp',
   imageAlt: 'Saroj Poudel',
   schema: [
     {

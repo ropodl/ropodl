@@ -20,9 +20,9 @@ function allowedQuery(url: URL) {
   const isTaxonomy = /^\/api\/(blog-categories|blog-tags|project-types)$/.test(path)
   const isOgImage = path === '/og.svg'
   const allowedKeys = isBlogList
-    ? ['page', 'category', 'tag']
+    ? ['page', 'category', 'tag', 'q', 'format']
     : isProjectList
-      ? ['page', 'pageSize', 'type']
+      ? ['page', 'pageSize', 'type', 'q']
       : isTaxonomy
         ? ['page', 'pageSize']
         : isOgImage
@@ -32,8 +32,10 @@ function allowedQuery(url: URL) {
   for (const [key, value] of url.searchParams) {
     if (!allowedKeys.includes(key)) return false
     if (key === 'page' && !/^\d{1,7}$/.test(value)) return false
-    if (key === 'pageSize' && !/^(10|25|50|100)$/.test(value)) return false
+    if (key === 'pageSize' && !/^(2|10|25|50|100)$/.test(value)) return false
     if (['category', 'tag', 'type'].includes(key) && !/^[\w-]{1,120}$/.test(value)) return false
+    if (key === 'q' && value.length > 100) return false
+    if (key === 'format' && !/^[\w-]{1,40}$/.test(value)) return false
     if (key === 'title' && value.length > 120) return false
     if (key === 'description' && value.length > 180) return false
     if (key === 'v' && !/^\d{1,5}$/.test(value)) return false
@@ -66,8 +68,9 @@ export default defineEventHandler((event) => {
   }
 
   if (path === '/') {
-    // Host-specific canonical redirects must never be bypassed by a cached homepage response.
-    setHeader(event, 'Cache-Control', 'no-store')
+    // Void ISR keys cached HTML by host, so apex and www cannot share a page.
+    // Keep browser caching disabled while allowing the Worker ISR layer to cache it.
+    setHeader(event, 'Cache-Control', 'public, max-age=0, must-revalidate')
     setHeader(event, 'CDN-Cache-Control', 'no-store')
     return
   }

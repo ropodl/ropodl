@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, exists, gt, inArray, lt, ne, not, or } from 'drizzle-orm'
-import { getDatabase } from '../../db'
+import { and, asc, desc, eq, exists, gt, inArray, lt, ne, not, or } from 'void/db'
+import { db } from '../../db'
 import { blogs, blogCategories, blogTagLinks, blogTags } from '../../db/schema'
 import { imageUrl, sanitizeRichContent } from '../../utils/content'
 import { getVideoEmbedUrl } from '../../utils/blog-post-formats'
@@ -8,7 +8,6 @@ export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
   if (!slug) throw createError({ statusCode: 404, statusMessage: 'Article not found.' })
 
-  const db = getDatabase(event)
   const [post] = await db.select().from(blogs)
     .where(and(eq(blogs.slug, slug), eq(blogs.status, 'published')))
     .limit(1)
@@ -28,8 +27,7 @@ export default defineEventHandler(async (event) => {
   const adjacentSelection = { title: blogs.title, slug: blogs.slug }
   const adjacentBase = eq(blogs.status, 'published')
 
-  // All follow-up reads go to D1 in a single batch (one round trip) instead of one request per query.
-  const [categoryRows, tags, relatedRows, previousRows, nextRows] = await db.batch([
+  const [categoryRows, tags, relatedRows, previousRows, nextRows] = await Promise.all([
     db.select({ title: blogCategories.title, slug: blogCategories.slug }).from(blogCategories).where(eq(blogCategories.id, post.categoryId ?? '')).limit(1),
     db.select({ title: blogTags.title, slug: blogTags.slug }).from(blogTagLinks).innerJoin(blogTags, eq(blogTagLinks.tagId, blogTags.id)).where(eq(blogTagLinks.blogId, post.id)),
     db.select({ id: blogs.id, title: blogs.title, slug: blogs.slug, summary: blogs.summary, imageKey: blogs.imageKey, createdAt: blogs.createdAt })

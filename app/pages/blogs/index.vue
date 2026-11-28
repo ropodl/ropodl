@@ -13,73 +13,71 @@ interface BlogPost {
   tags?: { title: string, slug: string }[]
 }
 
-interface PaginatedResponse<T> { items: T[], page: number, totalPages: number }
+interface PaginatedResponse<T> { items: T[], page: number, totalItems: number, totalPages: number }
+const postsPerPage = 10
 const route = useRoute()
 const router = useRouter()
-const requestFetch = useRequestFetch()
-// Independent requests start together so server rendering waits for one round trip instead of several.
-const [{ data: response, pending, error }, { data: page }] = await Promise.all([
-  useFetch<PaginatedResponse<BlogPost>>('/api/blogs', { query: { page: 1 }, default: () => ({ items: [], page: 1, totalPages: 1 }) }),
-  useFetch<{ content: Record<string, string>, seoTitle: string, seoDescription: string }>('/api/pages/blogs')
-])
-const { data: allPosts, error: allPostsError } = await useAsyncData('all-blog-posts-for-client-filter', async () => {
-  const firstPage = response.value
-  if (!firstPage) return []
-  const remainingPages = await Promise.all(
-    Array.from({ length: firstPage.totalPages - 1 }, (_, index) =>
-      requestFetch<PaginatedResponse<BlogPost>>('/api/blogs', { query: { page: index + 2 } })
-    )
-  )
-  return [...firstPage.items, ...remainingPages.flatMap(page => page.items)]
-}, { watch: [response] })
-const posts = computed(() => allPosts.value ?? response.value?.items ?? [])
-const searchText = ref('')
+const searchText = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const selectedFormat = ref(typeof route.query.format === 'string' ? route.query.format : '')
 const selectedCategory = ref(typeof route.query.category === 'string' ? route.query.category : '')
 const selectedTag = ref(typeof route.query.tag === 'string' ? route.query.tag : '')
-const categories = computed(() => [...new Map(posts.value.flatMap(post => post.category ? [[post.category.slug, post.category] as const] : [])).values()].sort((a, b) => a.title.localeCompare(b.title)))
-const filteredPosts = computed(() => {
-  const term = searchText.value.trim().toLocaleLowerCase()
-  return posts.value.filter((post) => {
-    const searchableText = `${post.title} ${post.summary} ${post.category?.title || ''} ${(post.tags || []).map(tag => tag.title).join(' ')}`.toLocaleLowerCase()
-    const matchesText = !term || searchableText.includes(term)
-    const matchesFormat = !selectedFormat.value || (post.postFormat || 'standard') === selectedFormat.value
-    const matchesCategory = !selectedCategory.value || post.category?.slug === selectedCategory.value
-    const matchesTag = !selectedTag.value || post.tags?.some(tag => tag.slug === selectedTag.value)
-    return matchesText && matchesFormat && matchesCategory && matchesTag
+const apiQuery = computed(() => ({
+  page: route.query.page || 1,
+  q: route.query.q || undefined,
+  format: route.query.format || undefined,
+  category: route.query.category || undefined,
+  tag: route.query.tag || undefined
+}))
+// Independent requests start together so server rendering waits for one round trip instead of several.
+const [{ data: response, pending, error }, { data: categories }, { data: page }] = await Promise.all([
+  useFetch<PaginatedResponse<BlogPost>>('/api/blogs', { query: apiQuery, default: () => ({ items: [], page: 1, totalItems: 0, totalPages: 1 }) }),
+  useFetch<{ title: string, slug: string }[]>('/api/blog-categories'),
+  useFetch<{ content: Record<string, string>, seoTitle: string, seoDescription: string }>('/api/pages/blogs')
+])
+const posts = computed(() => response.value?.items ?? [])
+const totalPages = computed(() => response.value?.totalPages ?? 1)
+const currentPage = computed(() => response.value?.page ?? 1)
+const totalItems = computed(() => response.value?.totalItems ?? 0)
+const hasFilters = computed(() => Boolean(apiQuery.value.q || apiQuery.value.format || apiQuery.value.category || apiQuery.value.tag))
+const pageStart = computed(() => totalItems.value ? (currentPage.value - 1) * postsPerPage + 1 : 0)
+const pageEnd = computed(() => Math.min(currentPage.value * postsPerPage, totalItems.value))
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+watch(searchText, (value) => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => updateQuery({ q: value.trim() || undefined }), 250)
+})
+watch([selectedFormat, selectedCategory, selectedTag], () => {
+  updateQuery({
+    format: selectedFormat.value || undefined,
+    category: selectedCategory.value || undefined,
+    tag: selectedTag.value || undefined
   })
 })
-const postsPerPage = 10
-const totalPages = computed(() => Math.max(1, Math.ceil(filteredPosts.value.length / postsPerPage)))
-const currentPage = computed(() => Math.min(Math.max(1, Number(route.query.page) || 1), totalPages.value))
-const paginatedPosts = computed(() => {
-  const start = (currentPage.value - 1) * postsPerPage
-  return filteredPosts.value.slice(start, start + postsPerPage)
-})
-watch([searchText, selectedFormat, selectedCategory, selectedTag], () => {
-  const query = { ...route.query }
-  delete query.page
-  if (selectedFormat.value) query.format = selectedFormat.value
-  else delete query.format
-  if (selectedCategory.value) query.category = selectedCategory.value
-  else delete query.category
-  if (selectedTag.value) query.tag = selectedTag.value
-  else delete query.tag
+watch(() => route.query, (query) => {
+  searchText.value = typeof query.q === 'string' ? query.q : ''
+  selectedFormat.value = typeof query.format === 'string' ? query.format : ''
+  selectedCategory.value = typeof query.category === 'string' ? query.category : ''
+  selectedTag.value = typeof query.tag === 'string' ? query.tag : ''
+}, { deep: true })
+function updateQuery(values: Record<string, string | undefined>) {
+  const query: Record<string, string | string[] | null | undefined> = { ...route.query, page: undefined }
+  for (const [key, value] of Object.entries(values)) query[key] = value
   void router.replace({ path: route.path, query })
-})
+}
+onBeforeUnmount(() => clearTimeout(searchTimer))
 const copy = computed(() => page.value?.content || {})
 const siteOrigin = useSiteOrigin()
 usePageSeo(() => ({
-  title: page.value?.seoTitle || 'Blog — Saroj Poudel',
+  title: page.value?.seoTitle || 'Blog - Saroj Poudel',
   description: page.value?.seoDescription || 'Notes, ideas, and things I have learned while building for the web.',
   schema: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    'name': page.value?.seoTitle || 'Blog — Saroj Poudel',
+    'name': page.value?.seoTitle || 'Blog - Saroj Poudel',
     'description': page.value?.seoDescription || 'Notes, ideas, and things I have learned while building for the web.',
     'mainEntity': {
       '@type': 'ItemList',
-      'itemListElement': filteredPosts.value.slice(0, 10).map((post, index) => ({
+      'itemListElement': posts.value.map((post, index) => ({
         '@type': 'ListItem',
         'position': index + 1,
         'url': `${siteOrigin}/blogs/${post.slug}`,
@@ -129,7 +127,7 @@ function formatLabel(value: BlogPostFormat) {
       class="space-y-4"
     >
       <div
-        v-if="!pending && !error && !allPostsError && posts.length"
+        v-if="!pending && !error && (totalItems || hasFilters)"
         class="grid gap-3 sm:grid-cols-3"
       >
         <label
@@ -139,6 +137,7 @@ function formatLabel(value: BlogPostFormat) {
         <input
           id="blog-search"
           v-model="searchText"
+          maxlength="100"
           type="search"
           placeholder="Search blog posts…"
           class="min-h-11 rounded-lg border border-default bg-elevated/40 px-3 text-sm text-highlighted outline-none transition-colors placeholder:text-muted focus:border-primary"
@@ -191,33 +190,33 @@ function formatLabel(value: BlogPostFormat) {
         Loading articles…
       </div>
       <div
-        v-else-if="error || allPostsError"
+        v-else-if="error"
         class="rounded-xl border border-default bg-elevated/40 p-6 text-sm text-muted"
       >
         Articles are temporarily unavailable.
       </div>
       <div
-        v-else-if="!posts?.length"
+        v-else-if="!totalItems && !hasFilters"
         class="rounded-xl border border-default bg-elevated/40 p-8 text-center text-sm text-muted"
       >
         No published articles yet.
       </div>
       <div
-        v-else-if="!filteredPosts.length"
+        v-else-if="!posts.length"
         class="rounded-xl border border-default bg-elevated/40 p-8 text-center text-sm text-muted"
       >
         No blog posts match these filters.
       </div>
       <p
-        v-if="filteredPosts.length"
+        v-if="totalItems"
         class="text-xs text-muted"
         aria-live="polite"
       >
-        Showing {{ (currentPage - 1) * postsPerPage + 1 }}–{{ Math.min(currentPage * postsPerPage, filteredPosts.length) }} of {{ filteredPosts.length }} blog posts
+        Showing {{ pageStart }}–{{ pageEnd }} of {{ totalItems }} blog posts
       </p>
 
       <Motion
-        v-for="(post, index) in paginatedPosts"
+        v-for="(post, index) in posts"
         :key="post.slug"
         as="div"
         :while-hover="{ y: -2 }"
@@ -225,7 +224,7 @@ function formatLabel(value: BlogPostFormat) {
         :transition="{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }"
       >
         <NuxtLink
-          prefetch-on="visibility"
+          prefetch-on="interaction"
           :to="`/blogs/${post.slug}`"
           :aria-label="`Read blog post: ${post.title}`"
           :title="`Read ${post.title}`"
@@ -294,7 +293,7 @@ function formatLabel(value: BlogPostFormat) {
         </NuxtLink>
       </Motion>
       <ContentPagination
-        v-if="filteredPosts.length"
+        v-if="totalItems"
         :page="currentPage"
         :total-pages="totalPages"
       />

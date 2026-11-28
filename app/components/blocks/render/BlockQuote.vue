@@ -12,6 +12,6 @@ defineProps<{ block: QuoteBlock }>()
     <cite
       v-if="block.attribution"
       class="block text-sm not-italic text-muted"
-    >— {{ block.attribution }}</cite>
+    >- {{ block.attribution }}</cite>
   </blockquote>
 </template>

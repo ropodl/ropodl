@@ -1,5 +1,5 @@
-import { gte } from 'drizzle-orm'
-import { getDatabase } from '../../db'
+import { gte } from 'void/db'
+import { db } from '../../db'
 import { siteMetrics } from '../../db/schema'
 import { requireContentAdmin } from '../../utils/content'
 
@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
   await requireContentAdmin(event)
 
   const since = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-  const rows = await getDatabase(event).select({
+  const rows = await db.select({
     event: siteMetrics.event,
     slug: siteMetrics.slug,
     rating: siteMetrics.rating,

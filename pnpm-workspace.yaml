@@ -4,20 +4,34 @@ allowBuilds:
   vue-demi: true
   workerd: true
 minimumReleaseAgeExclude:
-  - '@better-auth/core@1.7.11'
-  - '@better-auth/drizzle-adapter@1.7.11'
-  - '@better-auth/kysely-adapter@1.7.11'
-  - '@better-auth/memory-adapter@1.7.11'
-  - '@better-auth/mongo-adapter@1.7.11'
-  - '@better-auth/prisma-adapter@1.7.11'
-  - '@better-auth/telemetry@1.7.11'
+  - "@better-auth/core@1.7.11"
+  - "@better-auth/drizzle-adapter@1.7.11"
+  - "@better-auth/kysely-adapter@1.7.11"
+  - "@better-auth/memory-adapter@1.7.11"
+  - "@better-auth/mongo-adapter@1.7.11"
+  - "@better-auth/prisma-adapter@1.7.11"
+  - "@better-auth/telemetry@1.7.11"
   - better-auth@1.7.11
-  - '@cloudflare/workerd-darwin-64@1.20261019.1'
-  - '@cloudflare/workerd-darwin-arm64@1.20261019.1'
-  - '@cloudflare/workerd-linux-64@1.20261019.1'
-  - '@cloudflare/workerd-linux-arm64@1.20261019.1'
-  - '@cloudflare/workerd-windows-64@1.20261019.1'
-  - '@cloudflare/workers-types@5.20261019.1'
+  - "@cloudflare/workerd-darwin-64@1.20261019.1"
+  - "@cloudflare/workerd-darwin-arm64@1.20261019.1"
+  - "@cloudflare/workerd-linux-64@1.20261019.1"
+  - "@cloudflare/workerd-linux-arm64@1.20261019.1"
+  - "@cloudflare/workerd-windows-64@1.20261019.1"
+  - "@cloudflare/workers-types@5.20261019.1"
   - miniflare@5.20261019.0-beta
   - workerd@1.20261019.1
-  - wrangler@4.151.2
+  - "@voidzero-dev/vite-plus-core@8.3.8001"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.8.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.8.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.8.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.8.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.8.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.8.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.8.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.8.0"
+  - vite-plus@1.8.0
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+overrides:
+  vite@*: "catalog:"

@@ -9,76 +9,56 @@ interface ProjectRecord {
 }
 
 interface ProjectType { title: string, slug: string }
-interface PaginatedResponse<T> { items: T[], page: number, totalPages: number }
+interface PaginatedResponse<T> { items: T[], page: number, totalItems: number, totalPages: number }
 const route = useRoute()
 const router = useRouter()
-const requestFetch = useRequestFetch()
+const searchText = ref(typeof route.query.q === 'string' ? route.query.q : '')
+const selectedType = ref(typeof route.query.type === 'string' ? route.query.type : '')
+const apiQuery = computed(() => ({ page: route.query.page || 1, q: route.query.q || undefined, type: route.query.type || undefined }))
 // Independent requests start together so server rendering waits for one round trip instead of several.
 const [{ data: response, pending, error }, { data: typeResponse, error: typeError }, { data: page }] = await Promise.all([
-  useFetch<PaginatedResponse<ProjectRecord>>('/api/projects', { query: { page: 1, pageSize: 50 }, default: () => ({ items: [], page: 1, totalPages: 1 }) }),
-  useFetch<PaginatedResponse<ProjectType>>('/api/project-types', { query: { pageSize: 50 }, default: () => ({ items: [], page: 1, totalPages: 1 }) }),
+  useFetch<PaginatedResponse<ProjectRecord>>('/api/projects', { query: apiQuery, default: () => ({ items: [], page: 1, totalItems: 0, totalPages: 1 }) }),
+  useFetch<ProjectType[]>('/api/project-types', { default: () => [] }),
   useFetch<{ content: Record<string, string>, seoTitle: string, seoDescription: string }>('/api/pages/projects')
 ])
-const [{ data: allProjects, error: allProjectsError }, { data: allProjectTypes, error: allTypesError }] = await Promise.all([
-  useAsyncData('all-projects-for-client-filter', async () => {
-    const firstPage = response.value
-    if (!firstPage) return []
-    const remainingPages = await Promise.all(
-      Array.from({ length: firstPage.totalPages - 1 }, (_, index) =>
-        requestFetch<PaginatedResponse<ProjectRecord>>('/api/projects', { query: { page: index + 2, pageSize: 50 } })
-      )
-    )
-    return [...firstPage.items, ...remainingPages.flatMap(page => page.items)]
-  }, { watch: [response] }),
-  useAsyncData('all-project-types-for-client-filter', async () => {
-    const firstPage = typeResponse.value
-    if (!firstPage) return []
-    const remainingPages = await Promise.all(
-      Array.from({ length: firstPage.totalPages - 1 }, (_, index) =>
-        requestFetch<PaginatedResponse<ProjectType>>('/api/project-types', { query: { page: index + 2, pageSize: 50 } })
-      )
-    )
-    return [...firstPage.items, ...remainingPages.flatMap(page => page.items)]
-  }, { watch: [typeResponse] })
-])
-const projects = computed(() => allProjects.value ?? response.value?.items ?? [])
-const searchText = ref('')
-const selectedType = ref('')
-const filteredProjects = computed(() => {
-  const term = searchText.value.trim().toLocaleLowerCase()
-  return projects.value.filter((project) => {
-    const matchesText = !term || `${project.title} ${project.summary}`.toLocaleLowerCase().includes(term)
-    const matchesType = !selectedType.value || project.type?.slug === selectedType.value
-    return matchesText && matchesType
-  })
-})
+const projects = computed(() => response.value?.items ?? [])
+const allProjectTypes = computed(() => typeResponse.value ?? [])
+const totalItems = computed(() => response.value?.totalItems ?? 0)
+const totalPages = computed(() => response.value?.totalPages ?? 1)
+const currentPage = computed(() => response.value?.page ?? 1)
 const projectsPerPage = 10
-const totalPages = computed(() => Math.max(1, Math.ceil(filteredProjects.value.length / projectsPerPage)))
-const currentPage = computed(() => Math.min(Math.max(1, Number(route.query.page) || 1), totalPages.value))
-const paginatedProjects = computed(() => {
-  const start = (currentPage.value - 1) * projectsPerPage
-  return filteredProjects.value.slice(start, start + projectsPerPage)
+const pageStart = computed(() => totalItems.value ? (currentPage.value - 1) * 10 + 1 : 0)
+const pageEnd = computed(() => Math.min(currentPage.value * 10, totalItems.value))
+const hasFilters = computed(() => Boolean(apiQuery.value.q || apiQuery.value.type))
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+watch(searchText, (value) => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => updateQuery({ q: value.trim() || undefined }), 250)
 })
-watch([searchText, selectedType], () => {
-  if (route.query.page) {
-    const query = { ...route.query }
-    delete query.page
-    void router.replace({ path: route.path, query })
-  }
-})
+watch(selectedType, value => updateQuery({ type: value || undefined }))
+watch(() => route.query, (query) => {
+  searchText.value = typeof query.q === 'string' ? query.q : ''
+  selectedType.value = typeof query.type === 'string' ? query.type : ''
+}, { deep: true })
+function updateQuery(values: Record<string, string | undefined>) {
+  const query: Record<string, string | string[] | null | undefined> = { ...route.query, page: undefined }
+  for (const [key, value] of Object.entries(values)) query[key] = value
+  void router.replace({ path: route.path, query })
+}
+onBeforeUnmount(() => clearTimeout(searchTimer))
 const copy = computed(() => page.value?.content || {})
 const siteOrigin = useSiteOrigin()
 usePageSeo(() => ({
-  title: page.value?.seoTitle || 'Projects — Saroj Poudel',
+  title: page.value?.seoTitle || 'Projects - Saroj Poudel',
   description: page.value?.seoDescription || 'Selected digital products, websites, and creative work by Saroj Poudel.',
   schema: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    'name': page.value?.seoTitle || 'Projects — Saroj Poudel',
+    'name': page.value?.seoTitle || 'Projects - Saroj Poudel',
     'description': page.value?.seoDescription || 'Selected digital products, websites, and creative work by Saroj Poudel.',
     'mainEntity': {
       '@type': 'ItemList',
-      'itemListElement': filteredProjects.value.slice(0, 10).map((project, index) => ({
+      'itemListElement': projects.value.map((project, index) => ({
         '@type': 'ListItem',
         'position': index + 1,
         'url': `${siteOrigin}/projects/${project.slug}`,
@@ -116,7 +96,7 @@ function year(value: string | number) {
       class="space-y-5"
     >
       <div
-        v-if="!pending && !error && projects.length"
+        v-if="!pending && !error && (totalItems || hasFilters)"
         class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]"
       >
         <label
@@ -126,6 +106,7 @@ function year(value: string | number) {
         <input
           id="project-search"
           v-model="searchText"
+          maxlength="100"
           type="search"
           placeholder="Search projects…"
           class="min-h-11 rounded-lg border border-default bg-elevated/40 px-3 text-sm text-highlighted outline-none transition-colors placeholder:text-muted focus:border-primary"
@@ -143,7 +124,7 @@ function year(value: string | number) {
             All work types
           </option>
           <option
-            v-for="type in allProjectTypes || typeResponse?.items || []"
+            v-for="type in allProjectTypes"
             :key="type.slug"
             :value="type.slug"
           >
@@ -158,41 +139,41 @@ function year(value: string | number) {
         Loading projects…
       </div>
       <div
-        v-else-if="error || allProjectsError"
+        v-else-if="error"
         class="rounded-xl border border-default bg-elevated/40 p-6 text-sm text-muted"
       >
         Projects are temporarily unavailable.
       </div>
       <div
-        v-else-if="!projects?.length"
+        v-else-if="!totalItems && !hasFilters"
         class="rounded-xl border border-default bg-elevated/40 p-8 text-center text-sm text-muted"
       >
         No published projects yet.
       </div>
       <p
-        v-if="typeError || allTypesError"
+        v-if="typeError"
         role="alert"
         class="text-sm text-error"
       >
         Work-type filters are temporarily unavailable.
       </p>
       <div
-        v-if="!pending && !error && !allProjectsError && projects.length && !filteredProjects.length"
+        v-if="!pending && !error && !totalItems && hasFilters"
         class="rounded-xl border border-default bg-elevated/40 p-8 text-center text-sm text-muted"
       >
         No projects match these filters.
       </div>
 
       <p
-        v-if="filteredProjects.length"
+        v-if="totalItems"
         class="text-xs text-muted"
         aria-live="polite"
       >
-        Showing {{ (currentPage - 1) * projectsPerPage + 1 }}–{{ Math.min(currentPage * projectsPerPage, filteredProjects.length) }} of {{ filteredProjects.length }} projects
+        Showing {{ pageStart }}–{{ pageEnd }} of {{ totalItems }} projects
       </p>
 
       <Motion
-        v-for="(project, index) in paginatedProjects"
+        v-for="(project, index) in projects"
         :key="project.slug"
         as="div"
         :while-hover="{ y: -2 }"
@@ -201,7 +182,7 @@ function year(value: string | number) {
       >
         <NuxtLink
           :to="`/projects/${project.slug}`"
-          prefetch-on="visibility"
+          prefetch-on="interaction"
           :aria-label="`View project case study: ${project.title}`"
           :title="`View ${project.title}`"
           class="group block overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -259,7 +240,7 @@ function year(value: string | number) {
         </NuxtLink>
       </Motion>
       <ContentPagination
-        v-if="filteredProjects.length"
+        v-if="totalItems"
         :page="currentPage"
         :total-pages="totalPages"
       />

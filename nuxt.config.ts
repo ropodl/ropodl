@@ -2,9 +2,6 @@ import { fileURLToPath } from 'node:url'
 import { voidPlugin } from 'void'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
-const cloudflareModuleEntry = fileURLToPath(import.meta.resolve('nitropack/presets/cloudflare/runtime/cloudflare-module'))
-// Void integration stays explicit so the preserved Wrangler path remains usable for rollback.
-const voidIntegrationEnabled = process.env.VOID_NUXT_INTEGRATION === '1'
 
 export default defineNuxtConfig({
   modules: [
@@ -50,10 +47,7 @@ export default defineNuxtConfig({
   },
 
   alias: {
-    '@schema': fileURLToPath(new URL('./server/db/schema.ts', import.meta.url)),
-    ...(!voidIntegrationEnabled
-      ? { 'void/db': fileURLToPath(new URL('./server/db/void-db-unavailable.ts', import.meta.url)) }
-      : {})
+    '@schema': fileURLToPath(new URL('./db/schema.ts', import.meta.url))
   },
 
   features: {
@@ -67,7 +61,7 @@ export default defineNuxtConfig({
       nuxtLink: {
         prefetch: true,
         prefetchOn: {
-          visibility: true,
+          visibility: false,
           interaction: true
         }
       }
@@ -77,14 +71,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-10-19',
 
   nitro: {
-    preset: voidIntegrationEnabled ? 'cloudflare-module' : 'cloudflare',
-    ...(!voidIntegrationEnabled ? { entry: cloudflareModuleEntry } : {}),
-    ...(voidIntegrationEnabled
-      ? {
-          modules: ['void/nitro'],
-          cloudflare: { dev: { configPath: './.void-wrangler.jsonc' } }
-        }
-      : {}),
+    preset: 'cloudflare-module',
+    modules: ['void/nitro'],
+    cloudflare: { dev: { configPath: './.void-wrangler.jsonc' } },
     rollupConfig: {
       output: {
         format: 'esm',
@@ -95,8 +84,10 @@ export default defineNuxtConfig({
   },
 
   vite: {
-    plugins: voidIntegrationEnabled ? [voidPlugin()] : []
+    plugins: [voidPlugin()]
   },
+
+  telemetry: false,
 
   eslint: {
     config: {

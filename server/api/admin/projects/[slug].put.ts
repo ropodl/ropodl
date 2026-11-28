@@ -1,5 +1,5 @@
-import { and, eq, ne } from 'drizzle-orm'
-import { getDatabase } from '../../../db'
+import { and, eq, ne } from 'void/db'
+import { db } from '../../../db'
 import { projects, projectTypes } from '../../../db/schema'
 import { parseContentInput, requireContentAdmin } from '../../../utils/content'
 import { recordAdminAction } from '../../../utils/audit'
@@ -9,7 +9,6 @@ export default defineEventHandler(async (event) => {
   const currentSlug = getRouterParam(event, 'slug')
   if (!currentSlug) throw createError({ statusCode: 404, statusMessage: 'Project not found.' })
   const body = await readBody<Record<string, unknown>>(event)
-  const db = getDatabase(event)
   const [current] = await db.select({
     id: projects.id,
     imageKey: projects.imageKey,

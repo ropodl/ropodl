@@ -1,5 +1,5 @@
-import { eq } from 'drizzle-orm'
-import { getDatabase } from '../../../db'
+import { eq } from 'void/db'
+import { db } from '../../../db'
 import { blogs, blogCategoryLinks, blogTagLinks } from '../../../db/schema'
 import { requireContentAdmin } from '../../../utils/content'
 import { recordAdminAction } from '../../../utils/audit'
@@ -9,7 +9,6 @@ export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
   if (!slug) throw createError({ statusCode: 404, statusMessage: 'Blog post not found.' })
 
-  const db = getDatabase(event)
   const [post] = await db.select({ id: blogs.id }).from(blogs).where(eq(blogs.slug, slug)).limit(1)
   if (!post) throw createError({ statusCode: 404, statusMessage: 'Blog post not found.' })
 

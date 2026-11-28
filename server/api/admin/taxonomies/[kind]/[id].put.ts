@@ -1,5 +1,5 @@
-import { eq } from 'drizzle-orm'
-import { getDatabase } from '../../../../db'
+import { eq } from 'void/db'
+import { db } from '../../../../db'
 import { requireContentAdmin, slugify } from '../../../../utils/content'
 import { recordAdminAction } from '../../../../utils/audit'
 import { getTaxonomyTable } from '../../../../utils/taxonomy'
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   const description = typeof body?.description === 'string' ? body.description.trim().slice(0, 600) : ''
   if (!id || !title || !slug) throw createError({ statusCode: 400, statusMessage: 'Add a title and valid slug.' })
   const values = kind === 'tags' ? { title, slug, updatedAt: new Date() } : { title, slug, description, updatedAt: new Date() }
-  const [updated] = await getDatabase(event).update(table).set(values as never).where(eq(table.id, id)).returning()
+  const [updated] = await db.update(table).set(values as never).where(eq(table.id, id)).returning()
   if (!updated) throw createError({ statusCode: 404, statusMessage: 'Taxonomy item not found.' })
   await recordAdminAction(event, 'updated', kind, id)
   return updated

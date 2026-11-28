@@ -44,9 +44,9 @@ export function usePageSeo(options: MaybeRefOrGetter<PageSeo>) {
     const page = seo.value
     const imageUrl = page.image
       ? new URL(page.image, siteOrigin).href
-      : new URL('/social-card.png', siteOrigin).href
+      : new URL('/social-card-v2.png', siteOrigin).href
     const imageType = imageUrl.endsWith('.png') ? 'image/png' : imageUrl.endsWith('.webp') ? 'image/webp' : undefined
-    const isDefaultImage = imageUrl.endsWith('/social-card.png')
+    const isDefaultImage = imageUrl.endsWith('/social-card-v2.png')
     const pageUrl = new URL(route.path, siteOrigin).href
     const publishedTime = toIsoString(page.publishedTime)
     const modifiedTime = toIsoString(page.modifiedTime)
