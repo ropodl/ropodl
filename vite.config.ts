@@ -1,14 +1,34 @@
-import { defineConfig } from 'vite-plus'
+import { cloudflare } from '@cloudflare/vite-plugin'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
-  fmt: {
-    singleQuote: true,
-    semi: false,
-    trailingComma: 'none'
+  plugins: [cloudflare()],
+  resolve: {
+    alias: {
+      '~': '/src',
+      '#shared': '/shared'
+    }
   },
-  lint: {
-    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
-    rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
-    options: { typeAware: true, typeCheck: true }
+  environments: {
+    client: {
+      build: {
+        manifest: true,
+        rollupOptions: {
+          input: {
+            styles: '/styles/index.css',
+            public: '/src/client/public.ts',
+            article: '/src/client/article.ts',
+            gallery: '/src/client/gallery.ts',
+            contact: '/src/client/contact.ts',
+            filters: '/src/client/filters.ts'
+          },
+          output: {
+            assetFileNames: 'assets/[name][extname]',
+            entryFileNames: 'assets/[name].js',
+            chunkFileNames: 'assets/[name]-[hash].js'
+          }
+        }
+      }
+    }
   }
 })

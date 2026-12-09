@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ropodl-pwa-v6'
+const CACHE_NAME = 'ropodl-pwa-v7'
 const PRECACHE = ['/offline.html', '/icon-v2.svg']
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,36 @@
+/* Page-specific styles: Error page, Home hero, Project chrome, Media grid */
+
+.error-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.error-card {
+  max-width: 28rem;
+  width: 100%;
+}
+
+.error-code {
+  margin: 0;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary-400);
+}
+
+.error-title {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-highlighted);
+}
+
+.error-message {
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
